@@ -1,0 +1,30 @@
+{
+  "background_color": "#c1440e",
+  "description": "Ned Kelly: Future Killer — a real single-player open-world game in code. Outback theme, 1080p, Neon Blaster held in two hands. You are Ned, a futuristic outlaw hero in neon iron armour in the Neo-Outback, 2077, with 3 story missions, Free Roam and a driveable vehicle. Original, not Call of Duty, not GTA. No multiplayer, no online play.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "Ned Kelly: Future Killer",
+  "orientation": "landscape-primary",
+  "short_name": "Ned Kelly",
+  "start_url": "./fps-game.html",
+  "theme_color": "#c1440e"
+}

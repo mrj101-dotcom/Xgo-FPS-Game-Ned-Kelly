@@ -1,0 +1,81 @@
+{
+  "api": {
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+    "gemini_api_key": "",
+    "model": "gemini-3.8-flash",
+    "note": "No Gemini 5 exists as of Dec 2026 \u2014 latest is Gemini 3.8 Flash / Gemini 3 Pro. This game does not need an API key; the block is here only so it matches the other Garland products."
+  },
+  "difficulty": {
+    "easy": {
+      "lives": 5,
+      "robot_damage": 8,
+      "robot_speed": "slow",
+      "shot_gap_ms": 2600
+    },
+    "hard": {
+      "lives": 2,
+      "robot_damage": 14,
+      "robot_speed": "fast",
+      "shot_gap_ms": 1500
+    },
+    "normal": {
+      "lives": 3,
+      "robot_damage": 10,
+      "robot_speed": "medium",
+      "shot_gap_ms": 2000
+    }
+  },
+  "game": {
+    "ai_engine": "v1.7.0: GTA-style AI in code \u2014 robot outlaws patrol/chase/flee/take cover, 3 AI traffic buggies, 4 AI civilian robots, AI director spawns more robots as wanted level rises; simple AI, not a real AAA AI",
+    "ammo": 12,
+    "bonus_points": 10,
+    "lives": {
+      "easy": 5,
+      "hard": 2,
+      "normal": 3
+    },
+    "map": "20x20 Neon Outback City",
+    "max_wave": 5,
+    "missions": [
+      "Reach the hideout (+100)",
+      "Tag 10 robot outlaws (+100)",
+      "Escape in the vehicle (+200)"
+    ],
+    "modes": [
+      "story",
+      "freeroam",
+      "waves"
+    ],
+    "realism": "v1.7.0: AI engine (see AI_ENGINE.md); v1.6.0: outback theme (default), 1080p canvas, gun-and-hands viewmodel, realistic sound; v1.5.0: textured shaded walls, distance fog, detailed robots and vehicle",
+    "resolution": "1920x1080 (1080p, scaled to fit)",
+    "robot_points": 20,
+    "sound": "realistic Web Audio: gun fire, reload clicks, footsteps, engine hum, robot bolts, wave/win jingles",
+    "story_timer_seconds": 300,
+    "theme": "outback 2077 \u2014 Neo-Outback, red dust, gum trees, sunset sky, neon iron armour",
+    "vehicle": {
+      "drive_speed": 0.22,
+      "enter_key": "E",
+      "spot": [
+        10.5,
+        10.5
+      ]
+    },
+    "viewmodel": "Neon Blaster held in two hands, recoil on fire, drop/tilt on reload, muzzle flash",
+    "wanted_levels": 5,
+    "wave_clear_bonus": 50
+  },
+  "google_play": {
+    "package_name": "au.com.garland.nedkelly",
+    "price_usd": 2.99,
+    "status": "not submitted \u2014 preparation only, icons done"
+  },
+  "name": "Ned Kelly: Future Killer \u2014 a Real Open-World Game",
+  "player": {
+    "move_speed": 0.12,
+    "name": "Player 1",
+    "start_x": 2.5,
+    "start_y": 2.5
+  },
+  "price_usd": 29,
+  "version": "1.7.0"
+}

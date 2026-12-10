@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c1440e">
+<title>Ned Kelly: Future Killer — Real Game v1.7.0</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0a0014;color:#eaf6ff;font-size:18px}
+  header{background:linear-gradient(90deg,#ff2d55,#7b00ff 55%,#00e5ff);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  header h1{font-size:26px;margin:0}
+  .badge{background:#ffcd00;color:#111;padding:4px 10px;border-radius:20px;font-weight:bold;font-size:14px}
+  nav{display:flex;gap:8px;padding:10px 14px;background:#1c0a2e;flex-wrap:wrap}
+  nav button,.btn{background:#ff2d55;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:18px;min-height:56px;cursor:pointer}
+  nav button.active{background:#ffcd00;color:#111}
+  .btn.gold{background:#ffcd00;color:#111}
+  .btn.ghost{background:#3a1a5e}
+  .btn.red{background:#b3261e;color:#fff}
+  main{padding:16px;max-width:900px;margin:0 auto}
+  .page{display:none}
+  .page.active{display:block}
+  .card{background:#1c0a2e;border:1px solid #7a2a8e;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .card h2{font-size:22px;margin:0 0 8px}
+  .hint{background:#2a0a1e;border-left:4px solid #ffcd00;padding:10px;border-radius:8px;margin:10px 0}
+  #gameCanvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0a0a2a;border-radius:12px;cursor:crosshair}
+  #hud{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;background:#1c0a2e;padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:bold}
+  #hud .low{color:#ff8a80}
+  #healthBar,#ammoBar{height:12px;background:#3a1a5e;border-radius:6px;overflow:hidden;margin-top:4px}
+  #healthFill{height:100%;background:#00e5a0;width:100%}
+  #ammoFill{height:100%;background:#ffcd00;width:100%}
+  .barwrap{min-width:140px;flex:1}
+  #miniCanvas{display:block;width:200px;height:200px;background:#111;border-radius:10px;border:1px solid #8a5a2b}
+  #crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;color:#ffcd00;pointer-events:none;text-shadow:0 0 4px #000}
+  .wrap{position:relative}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row .btn{flex:1;min-width:140px}
+  input,select{font-size:18px;padding:10px;border-radius:8px;border:1px solid #7a2a8e;width:100%;background:#fff;color:#111}
+  label{display:block;margin:10px 0 4px;font-weight:bold}
+  table{width:100%;border-collapse:collapse}
+  td,th{border:1px solid #7a2a8e;padding:8px;text-align:left}
+  footer{padding:16px;text-align:center;color:#d0a0ff;font-size:15px}
+
+  /* Mobile touch controls */
+  #dpad{display:none;gap:8px;margin-top:10px;justify-content:center;align-items:center}
+  #dpad .btn{min-width:64px;min-height:64px;font-size:22px;padding:8px}
+  #dpad .spacer{width:64px}
+  @media (max-width:640px){
+    #gameCanvas{height:auto}
+    #dpad{display:flex}
+    body{font-size:17px}
+    nav button,.btn{min-height:56px}
+  }
+</style>
+</head>
+<body>
+<header><h1>NED KELLY: FUTURE KILLER</h1><span class="badge">v1.7.0 &bull; US$29 one-off &bull; 2077 &bull; AI engine</span></header>
+<nav>
+  <button data-page="menu" class="active">Menu</button>
+  <button data-page="play">Play</button>
+  <button data-page="how">How to play</button>
+  <button data-page="score">Score</button>
+</nav>
+<main>
+  <section class="page active" id="page-menu">
+    <div class="card"><h2>Future Killer — Neo-Outback City, 2077</h2>
+      <p>It is 2077. Ned Kelly — reimagined as a futuristic outlaw hero in neon iron armour — patrols the Neo-Outback: red dust, gum trees, sunset skies and outback towns, with a neon sun on the horizon. Robot outlaws roam the streets and shoot light bolts back at you. You are Ned, the future killer. Tag them with your Neon Blaster, watch your health and ammo, and play the story. Energy cores are bonus targets worth 10 points. No gore, no real weapons, no copied maps or characters. This is fiction — a futuristic reimagining, not history.</p>
+      <p><strong>Story missions:</strong> 1. Reach the hideout &nbsp;|&nbsp; 2. Tag 10 robot outlaws &nbsp;|&nbsp; 3. Escape in the vehicle. Or pick <strong>Free Roam</strong> to explore the city, or <strong>Wave Arena</strong> for the original 5-wave game.</p>
+      <p><strong>v1.7.0 — AI engine (GTA-style):</strong> robot outlaws now patrol, chase, flee and take cover; AI traffic drives around the city; AI civilian robots walk around and flee when your wanted level rises; an AI director spawns more robots as wanted level rises. See <strong>AI_ENGINE.md</strong>. Simple AI in code — not a real AAA AI.</p>
+      <p><strong>v1.6.0 — outback, 1080p, gun in hand:</strong> Outback theme as the default — red dust, gum trees, sunset sky, distant red mesas and outback buildings. The game canvas is now 1920×1080 (1080p, scaled to fit your screen or phone). You can see your Neon Blaster held in two realistic hands at the bottom of the screen — it kicks when you fire and drops while you reload. Realistic sound effects, all made in code: gun fire, reload clicks, footsteps, vehicle engine, robot bolts, wave-clear and win jingles. Still single-file, offline, no external requests.</p>
+      <p><strong>Best score:</strong> <span id="bestScore">0</span> &nbsp;|&nbsp; <strong>Best wave:</strong> <span id="bestWave">0</span> &nbsp;|&nbsp; <strong>Games played:</strong> <span id="gamesPlayed">0</span></p>
+      <div class="row">
+        <button class="btn" id="startBtn">Start game</button>
+        <button class="btn gold" id="howBtn">How to play</button>
+      </div>
+    </div>
+    <div class="card"><h2>Choose difficulty</h2>
+      <label for="difficultySelect">Difficulty</label>
+      <select id="difficultySelect"><option value="easy">Easy — robot outlaws slow, 8 damage, 5 lives</option><option value="normal" selected>Normal — robot outlaws medium, 10 damage, 3 lives</option><option value="hard">Hard — robot outlaws fast, 14 damage, 2 lives</option></select>
+      <label for="modeSelect">Game mode</label>
+      <select id="modeSelect"><option value="story" selected>Story — 3 missions (like a campaign)</option><option value="freeroam">Free Roam — explore the city, no timer</option><option value="waves">Wave Arena — original 5-wave game</option></select>
+      <label for="ambienceSelect">City ambience (realistic lighting)</label>
+      <select id="ambienceSelect"><option value="outback" selected>Outback — red dust, gum trees, sunset sky (default)</option><option value="night">Night Neon — neon city at night</option><option value="sunset">Sunset — orange outback sunset</option><option value="dawn">Dawn — cool blue morning</option></select>
+      <label for="playerName">Player name</label>
+      <input id="playerName" maxlength="20" value="Player 1">
+      <label><input type="checkbox" id="soundToggle" checked style="width:auto"> Sound on (simple tones)</label>
+      <label><input type="checkbox" id="aiToggle" checked style="width:auto"> AI engine on (GTA-style AI: patrol / chase / cover / traffic / civilians)</label>
+      <p class="hint">Tip: click the game screen first, then use your mouse to look. On a phone, drag on the screen to look and tap FIRE. Press R to reload. Your Neon Blaster and both hands are shown at the bottom of the screen in 1080p — it kicks when you fire and drops while you reload.</p>
+    </div>
+    <div class="card"><h2>How to win</h2>
+      <p><strong>Story:</strong> Mission 1 — reach the green hideout. Mission 2 — tag 10 robot outlaws. Mission 3 — get in the gold vehicle (press E) and drive to the blue escape zone. Wanted level rises when robots spot you — more stars means more robots and faster bolts. <strong>Wave Arena:</strong> clear Wave 1 to Wave 5. If your health reaches 0 you lose a life and restart the wave with full health. Lose all your lives and it is game over — your score is saved on this page only.</p>
+    </div>
+    <div class="card"><h2>The story — 2077</h2>
+      <p>Two hundred years after the real Ned Kelly, a new Ned Kelly walks Neo-Outback City in neon iron armour. The city is run by robot outlaws. Kelly is the future killer — the outlaw hero who tags them, one wave at a time, and takes the city back.</p>
+      <p><strong>Fictional only:</strong> this is a futuristic reimagining of Ned Kelly, not history. The real Ned Kelly was an Australian bushranger of the 1870s, famous for his iron helmet and armour. This game imagines him in 2077 — neon armour, a light blaster, and a city full of robots. No real person is shown, and nothing here is a true account of Ned Kelly's life.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-play">
+    <div id="hud">
+      <span>Score: <span id="score">0</span></span>
+      <span>Wave: <span id="waveNow">1</span>/5</span>
+      <span>Lives: <span id="livesNow">3</span></span>
+      <span>Outlaws left: <span id="robotsLeft">0</span></span>
+      <span>Time: <span id="timeLeft">60</span>s</span>
+      <span>Wanted: <span id="wantedNow">0</span>/5</span>
+      <span>AI: <span id="aiNow">Patrol</span></span>
+      <span>Vehicle: <span id="vehicleNow">On foot</span></span>
+      <span>City: <span id="ambienceNow">Night Neon</span></span>
+    </div>
+    <div class="row">
+      <div class="barwrap">Health: <span id="healthNow">100</span><div id="healthBar"><div id="healthFill"></div></div></div>
+      <div class="barwrap">Ammo: <span id="ammoNow">12</span>/12<div id="ammoBar"><div id="ammoFill"></div></div></div>
+    </div>
+    <div class="wrap" style="margin-top:10px"><canvas id="gameCanvas" width="1920" height="1080"></canvas><div id="crosshair">+</div></div>
+    <p class="hint" id="missionNow">Mission: —</p>
+    <div class="row" style="align-items:center"><canvas id="miniCanvas" width="200" height="200"></canvas><p style="flex:1">Mini-map: white dot is you, red dots are robot outlaws, green is the hideout, gold is the vehicle, blue is the escape zone.</p></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn gold" id="vehicleBtn">Enter vehicle (E)</button>
+      <button class="btn gold" id="fireBtn">FIRE</button>
+      <button class="btn" id="reloadBtn">Reload (R)</button>
+      <button class="btn" id="pauseBtn">Pause</button>
+      <button class="btn red" id="restartBtn">Restart</button>
+      <button class="btn ghost" id="quitBtn">&larr; Back to Home</button>
+    </div>
+
+    <div id="dpad" aria-label="Move controls">
+      <span class="spacer"></span>
+      <button class="btn" id="moveUp" aria-label="Move forward">&#9650;</button>
+      <span class="spacer"></span>
+      <button class="btn" id="moveLeft" aria-label="Move left">&#9664;</button>
+      <button class="btn" id="moveDown" aria-label="Move back">&#9660;</button>
+      <button class="btn" id="moveRight" aria-label="Move right">&#9654;</button>
+    </div>
+    <p class="hint" id="gameMsg">Click the game screen, then move with W A S D and look with the mouse. Click or press Space / FIRE to tag a robot outlaw. Press R to reload. On a phone, use the on-screen arrows to move, drag the screen to look, and tap FIRE.</p>
+    <div class="card"><h2>Controls</h2>
+      <p>W / Up — forward &nbsp;|&nbsp; S / Down — back &nbsp;|&nbsp; A / D — strafe &nbsp;|&nbsp; Mouse / drag — look &nbsp;|&nbsp; Click / Space / FIRE — shoot &nbsp;|&nbsp; R — reload &nbsp;|&nbsp; P — pause</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-how">
+    <div class="card"><h2>How to play — a real game</h2>
+      <ol>
+        <li>Choose a difficulty on the Menu page, then press Start game.</li>
+        <li>Move with <strong>W A S D</strong> (or the arrow keys). Look with the mouse, or drag on a touch screen.</li>
+        <li>Tag the red robot outlaws with your Neon Blaster — click, press Space, or tap FIRE. Each robot is worth 20 points.</li>
+        <li>Robot outlaws move and shoot light bolts back. If a bolt hits you, you lose health. Health 0 costs a life.</li>
+        <li>You have 12 shots before you must reload (R, or the Reload button). Reloading takes about 1 second.</li>
+        <li>Energy cores are bonus targets worth 10 points and do not shoot back.</li>
+        <li>Clear all the robot outlaws in a wave to go to the next wave. Clear Wave 5 to win. Lose all your lives and it is game over.</li>
+        <li><strong>Story mode:</strong> follow the mission text — reach the green hideout, tag 10 robot outlaws, then press <strong>E</strong> near the gold vehicle to get in, drive with W A S D (A / D steer), and drive to the blue escape zone. <strong>Free Roam:</strong> explore Neon Outback City with no timer — tag robot outlaws, drive the vehicle, and watch your wanted level.</li>
+        <li><strong>Wanted level:</strong> robots that spot you raise your wanted level (0–5 stars). Higher wanted means more robots appear and they shoot faster. Break line of sight and stay away from robots to cool down.</li>
+      </ol>
+      <p class="hint">This is a friendly futuristic game. There is no blood, no gore, and no real weapon. Robot outlaws simply pop in a flash of light and a new wave appears.</p>
+    <div class="card"><h2>About Ned Kelly — a fictional futuristic reimagining</h2>
+      <p>The real Ned Kelly (1855–1880) was an Australian bushranger in the 1870s, famous for the iron helmet and armour his gang made. This game is <strong>not</strong> history: it reimagines Ned Kelly as a fictional futuristic outlaw hero in 2077, in neon iron armour, fighting robot outlaws in a made-up neon city. It is not a likeness of a real person, it does not glorify crime, and nothing here is a true account of Ned Kelly's life. The enemies are made-up robots, not real people.</p>
+    </div>
+      <button class="btn" id="howStartBtn">Start game</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-score">
+    <div class="card"><h2>Score</h2>
+      <p><strong>Last score:</strong> <span id="lastScore">0</span> &nbsp;|&nbsp; <strong>Best score:</strong> <span id="bestScore2">0</span> &nbsp;|&nbsp; <strong>Best wave:</strong> <span id="bestWave2">0</span> &nbsp;|&nbsp; <strong>Accuracy:</strong> <span id="accuracy">—</span></p>
+      <p id="resultLine">No games yet — play one first.</p>
+      <table><tr><th>Game</th><th>Score</th><th>Wave</th><th>Hits</th><th>Shots</th></tr><tbody id="scoreTable"><tr><td colspan="5">No games yet — play one first.</td></tr></tbody></table>
+      <div class="row" style="margin-top:12px"><button class="btn" id="playAgainBtn">Play again</button><button class="btn ghost" id="clearScoresBtn">Clear scores</button></div>
+    </div>
+  </section>
+</main>
+<footer>Ned Kelly: Future Killer v1.7.0 — a real single-player open-world game in code with a GTA-style AI engine. More realistic v1.6.0: textured shaded walls, distance fog, shaded floor and ceiling, night / sunset / dawn ambience, detailed robot outlaws and vehicle, richer sound. US$29 web / US$2.99 Google Play. A fictional futuristic reimagining of Ned Kelly in 2077, in Neon Outback City. Original, not Call of Duty and not GTA. Single-player, local only: no multiplayer, no online play, no real military training, no real weapons.</footer>
+<script>
+(function(){
+  "use strict";
+  var DIFF = {
+    easy:   { robotSpeed:0.35, robotDamage:8,  lives:5, shotGap:2600, robotCount:3 },
+    normal: { robotSpeed:0.55, robotDamage:10, lives:3, shotGap:2000, robotCount:4 },
+    hard:   { robotSpeed:0.85, robotDamage:14, lives:2, shotGap:1500, robotCount:5 }
+  };
+  var MAX_WAVE = 5, MAG = 12;
+  var HIDEOUT = { x:17.5, y:2.5 }, ESCAPE = { x:17.5, y:17.5 }, VEHICLE_SPOT = { x:10.5, y:10.5 };
+  var MISSIONS = [
+    "Mission 1/3 — Reach the hideout (green marker, top-right of the city).",
+    "Mission 2/3 — Tag 10 robot outlaws.",
+    "Mission 3/3 — Get in the vehicle (press E) and drive to the blue escape zone."
+  ];
+  var state = { page:"menu", playing:false, paused:false, won:false, over:false,
+    score:0, hits:0, shots:0, timeLeft:60, wave:1, health:100, lives:3, ammo:MAG, reloading:false,
+    angle:0, px:2.5, py:2.5, keys:{}, enemies:[], bonuses:[], markers:[], gameNo:0, best:0, bestWave:0,
+    history:[], timer:null, lastX:0, dragging:false, lastEnemyShot:0, sound:true, flash:0,
+    mode:"story", mission:0, missionTags:0, alert:0, wanted:0, inVehicle:false, ambience:"outback", muzzle:0,
+    recoil:0, reloadStart:0, stepDist:0, lastEngine:0, trees:[],
+    vehicle:{ x:VEHICLE_SPOT.x, y:VEHICLE_SPOT.y }, lastSpawn:0,
+    traffic:[], civilians:[], aiOn:true, aiMode:"Patrol", lastShotAt:0,
+    aiDirector:{ last:0, intensity:0 } };
+  var MAP = [
+    "####################",
+    "#........#.........#",
+    "#..##....#....##...#",
+    "#..................#",
+    "#....##......##....#",
+    "#..................#",
+    "#..####....####....#",
+    "#..................#",
+    "#......##......##..#",
+    "#..................#",
+    "#....##......##....#",
+    "#..................#",
+    "#..##....#....##...#",
+    "#..................#",
+    "#....####....####..#",
+    "#..................#",
+    "#..##..........##..#",
+    "#..................#",
+    "#........#.........#",
+    "####################"
+  ];
+  function $(id){ return document.getElementById(id); }
+  function diff(){ return DIFF[$("difficultySelect").value] || DIFF.normal; }
+  // --- Sound: realistic Web Audio effects, all synthesised in code ---
+  // No copyrighted sounds, no external audio files. Gun fire is a noise
+  // burst + low thump, reload is metal clicks, footsteps are soft thuds on
+  // red dust, the vehicle is a low engine hum, bolts are descending tones.
+  var audioCtx = null, noiseBuf = null;
+  function ensureAudio(){
+    if (typeof window === "undefined" || !window.AudioContext) return null;
+    if (!audioCtx) {
+      audioCtx = new window.AudioContext();
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.5, audioCtx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur, type, vol, slideTo){
+    if (!state.sound) return;
+    try {
+      var ctx = ensureAudio(); if (!ctx) return;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "square"; o.frequency.setValueAtTime(freq || 440, ctx.currentTime);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), ctx.currentTime + (dur || 0.08));
+      g.gain.setValueAtTime(vol || 0.05, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + (dur || 0.08) + 0.02);
+    } catch (e) { /* sound is optional */ }
+  }
+  function noise(dur, vol, filterFreq, type){
+    if (!state.sound) return;
+    try {
+      var ctx = ensureAudio(); if (!ctx) return;
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      var f = ctx.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = filterFreq || 1200;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(vol || 0.15, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.15));
+      src.connect(f); f.connect(g); g.connect(ctx.destination);
+      src.start(); src.stop(ctx.currentTime + (dur || 0.15) + 0.02);
+    } catch (e) { /* sound is optional */ }
+  }
+
+  // Richer sound: short multi-tone effects, all generated in code (Web Audio only).
+  function sfx(name){
+    if (!state.sound) return;
+    try {
+      if (name === "fire") { noise(0.12, 0.22, 2800, "bandpass"); tone(150, 0.12, "sine", 0.18, 45); tone(1200, 0.05, "square", 0.04, 300); }
+      else if (name === "hit") { tone(1046, 0.1, "triangle", 0.07); setTimeout(function(){ tone(1568, 0.14, "triangle", 0.05); }, 60); }
+      else if (name === "bolt") { tone(700, 0.2, "sawtooth", 0.06, 120); noise(0.1, 0.05, 900); }
+      else if (name === "reload") { tone(900, 0.05, "square", 0.05); noise(0.05, 0.07, 2000); setTimeout(function(){ tone(500, 0.05, "square", 0.05); }, 350); setTimeout(function(){ tone(1100, 0.07, "square", 0.06); noise(0.06, 0.06, 2000); }, 700); }
+      else if (name === "wave") { tone(523, 0.1, "triangle", 0.06); setTimeout(function(){ tone(659, 0.1, "triangle", 0.06); }, 100); setTimeout(function(){ tone(784, 0.16, "triangle", 0.06); }, 200); }
+      else if (name === "engine") { tone(70, 0.25, "sawtooth", 0.045, 95); tone(140, 0.25, "square", 0.02, 160); }
+      else if (name === "step") { noise(0.07, 0.07, 350); tone(90, 0.07, "sine", 0.05, 55); }
+      else if (name === "gameover") { tone(392, 0.25, "sawtooth", 0.05); setTimeout(function(){ tone(330, 0.25, "sawtooth", 0.05); }, 160); setTimeout(function(){ tone(262, 0.25, "sawtooth", 0.05); }, 320); setTimeout(function(){ tone(196, 0.35, "sawtooth", 0.05); }, 480); }
+      else if (name === "win") { tone(523, 0.12, "triangle", 0.06); setTimeout(function(){ tone(659, 0.12, "triangle", 0.06); }, 120); setTimeout(function(){ tone(784, 0.2, "triangle", 0.06); }, 240); }
+    } catch (e) { /* sound is optional */ }
+  }
+  function showPage(name){
+    state.page = name;
+    var pages = document.querySelectorAll(".page");
+    for (var i=0;i<pages.length;i++){ pages[i].classList.toggle("active", pages[i].id === "page-"+name); }
+    var btns = document.querySelectorAll("nav button");
+    for (var j=0;j<btns.length;j++){ btns[j].classList.toggle("active", btns[j].getAttribute("data-page") === name); }
+    if (name === "play" && !state.playing) { startGame(); }
+    if (name === "score") { renderScores(); }
+  }
+  function isWall(x,y){
+    var gx = Math.floor(x), gy = Math.floor(y);
+    if (gy < 0 || gy >= MAP.length || gx < 0 || gx >= MAP[0].length) return true;
+    return MAP[gy][gx] === "#";
+  }
+  function randomOpen(){
+    var x, y, tries = 0;
+    do { x = 1.5 + Math.random()*(MAP[0].length - 3); y = 1.5 + Math.random()*(MAP.length - 3); tries++; } while (isWall(x,y) && tries < 50);
+    return {x:x, y:y};
+  }
+  function spawnTrees(){
+    state.trees = [];
+    for (var i=0;i<14;i++){
+      var p = randomOpen();
+      var dx = p.x - 2.5, dy = p.y - 2.5;
+      if (Math.sqrt(dx*dx+dy*dy) < 3) continue;
+      state.trees.push({ x:p.x, y:p.y, r:0.3, kind:"tree", colour:"#5a7d3a", h: 1.6 + Math.random()*0.9 });
+    }
+  }
+  function spawnRobot(){
+    var p = randomOpen(), d = diff();
+    var dx = p.x - state.px, dy = p.y - state.py;
+    if (Math.sqrt(dx*dx+dy*dy) < 4) { p = randomOpen(); }
+    state.enemies.push({ x:p.x, y:p.y, r:0.35, speed:d.robotSpeed + 0.1 + Math.random()*0.2,
+      dir:Math.random()*Math.PI*2, colour:"#e53935", hp:1, kind:"robot",
+      aiState:"patrol", patrolX:p.x, patrolY:p.y, coverX:p.x, coverY:p.y, coverUntil:0, fleeUntil:0 });
+  }
+  function setMarkers(list){
+    state.markers = list.map(function(m){ return { x:m.x, y:m.y, r:0.45, speed:0, dir:0, colour:m.colour, kind:"marker" }; });
+  }
+  // ================= AI ENGINE (v1.7.0, GTA-style, original code only) =================
+  // Robot outlaws have a simple state machine: patrol -> chase -> flee / take cover.
+  // AI traffic drives a loop around the city. AI civilians wander and flee when
+  // the wanted level rises or shots are fired. An AI director watches the wanted
+  // level and spawns more robots when it rises. No real people, no real AI model.
+  var TRAFFIC_ROUTE = [{x:2.5,y:3.5},{x:17.5,y:3.5},{x:17.5,y:15.5},{x:2.5,y:15.5}];
+  function spawnTraffic(){
+    var wp = state.traffic.length % TRAFFIC_ROUTE.length;
+    var start = TRAFFIC_ROUTE[wp];
+    state.traffic.push({ x:start.x, y:start.y, r:0.5, speed:0.15, dir:0,
+      colour:"#29b6f6", hp:1, kind:"traffic", wp:(wp+1) % TRAFFIC_ROUTE.length });
+  }
+  function spawnCivilian(){
+    var p = randomOpen();
+    state.civilians.push({ x:p.x, y:p.y, r:0.3, speed:0.4, dir:Math.random()*Math.PI*2,
+      colour:"#4db6ac", hp:1, kind:"civilian", fleeUntil:0 });
+  }
+  function ensureAI(){
+    if (!state.aiOn) return;
+    while (state.traffic.length < 3) spawnTraffic();
+    while (state.civilians.length < 4) spawnCivilian();
+  }
+  function initAI(){
+    state.traffic = []; state.civilians = [];
+    state.aiDirector = { last:0, intensity:0 };
+    ensureAI();
+  }
+  function nearestCover(t){
+    // Cover = an open spot 2 cells away from the player, sideways to the line of fire.
+    var dx = t.x - state.px, dy = t.y - state.py, d = Math.sqrt(dx*dx+dy*dy) || 1;
+    var px = -dy/d, py = dx/d; // perpendicular
+    var cx = t.x + px*2, cy = t.y + py*2;
+    if (!isWall(cx, cy)) return {x:cx, y:cy};
+    cx = t.x - px*2; cy = t.y - py*2;
+    if (!isWall(cx, cy)) return {x:cx, y:cy};
+    return {x:t.x, y:t.y};
+  }
+  function aiDecide(t){
+    var now = Date.now();
+    var dx = state.px - t.x, dy = state.py - t.y, d = Math.sqrt(dx*dx+dy*dy) || 1;
+    if (now < t.fleeUntil) { t.aiState = "flee"; return; }
+    if (now < t.coverUntil) { t.aiState = "cover"; return; }
+    if (d < 1.6) { t.aiState = "flee"; t.fleeUntil = now + 1500; return; }
+    if (d < 6.5) { t.aiState = "chase"; return; }
+    t.aiState = "patrol";
+  }
+  function aiMoveEnemy(t){
+    aiDecide(t);
+    var dx = state.px - t.x, dy = state.py - t.y, d = Math.sqrt(dx*dx+dy*dy) || 1;
+    var sp = t.speed * 0.08;
+    if (t.aiState === "flee") {
+      t.x += (dx/d) * -sp * 1.4; t.y += (dy/d) * -sp * 1.4;
+      if (isWall(t.x, t.y)) { t.x -= (dx/d) * -sp * 2.8; t.y -= (dy/d) * -sp * 2.8; }
+    } else if (t.aiState === "cover") {
+      var cx = t.coverX - t.x, cy = t.coverY - t.y, cd = Math.sqrt(cx*cx+cy*cy) || 1;
+      if (cd > 0.3) { t.x += (cx/cd) * sp; t.y += (cy/cd) * sp; }
+    } else if (t.aiState === "chase") {
+      if (d > 1.2) { t.x += (dx/d) * sp; t.y += (dy/d) * sp; }
+      if (isWall(t.x, t.y)) { t.x -= (dx/d) * 0.2; t.y -= (dy/d) * 0.2; }
+    } else { // patrol: drift slowly toward a patrol point, then pick a new one
+      var pdx = t.patrolX - t.x, pdy = t.patrolY - t.y, pd = Math.sqrt(pdx*pdx+pdy*pdy) || 1;
+      if (pd < 0.5) { var p = randomOpen(); t.patrolX = p.x; t.patrolY = p.y; }
+      else { t.x += (pdx/pd) * sp * 0.5; t.y += (pdy/pd) * sp * 0.5; }
+    }
+  }
+  function updateAI(){
+    if (!state.aiOn) { state.aiMode = "Off"; return; }
+    var counts = { patrol:0, chase:0, flee:0, cover:0 };
+    for (var i=0;i<state.enemies.length;i++){
+      aiDecide(state.enemies[i]);
+      counts[state.enemies[i].aiState] = (counts[state.enemies[i].aiState] || 0) + 1;
+    }
+    var best = "Patrol", bestN = -1;
+    for (var k in counts){ if (counts[k] > bestN){ bestN = counts[k]; best = k; } }
+    state.aiMode = best.charAt(0).toUpperCase() + best.slice(1);
+  }
+  function moveTraffic(){
+    for (var i=0;i<state.traffic.length;i++){
+      var v = state.traffic[i], wp = TRAFFIC_ROUTE[v.wp];
+      var dx = wp.x - v.x, dy = wp.y - v.y, d = Math.sqrt(dx*dx+dy*dy) || 1;
+      if (d < 0.3) { v.wp = (v.wp + 1) % TRAFFIC_ROUTE.length; continue; }
+      v.x += (dx/d) * v.speed * 0.12; v.y += (dy/d) * v.speed * 0.12;
+    }
+  }
+  function moveCivilians(){
+    var now = Date.now();
+    var scared = state.wanted >= 2 || (now - state.lastShotAt < 2000);
+    for (var i=0;i<state.civilians.length;i++){
+      var c = state.civilians[i];
+      var dx = state.px - c.x, dy = state.py - c.y, d = Math.sqrt(dx*dx+dy*dy) || 1;
+      if (scared || d < 3) {
+        c.fleeUntil = now + 2000;
+        c.x += (dx/d) * -c.speed * 0.12; c.y += (dy/d) * -c.speed * 0.12;
+        if (isWall(c.x, c.y)) { c.x -= (dx/d) * -c.speed * 0.24; c.y -= (dy/d) * -c.speed * 0.24; }
+      } else {
+        if (Math.random() < 0.02) c.dir = Math.random()*Math.PI*2;
+        c.x += Math.cos(c.dir) * c.speed * 0.05; c.y += Math.sin(c.dir) * c.speed * 0.05;
+        if (isWall(c.x, c.y)) { c.dir += Math.PI/2; }
+      }
+    }
+  }
+  function aiDirectorTick(){
+    if (!state.aiOn) return;
+    var now = Date.now();
+    if (now - state.aiDirector.last < 5000) return;
+    state.aiDirector.last = now;
+    state.aiDirector.intensity = state.wanted + (state.mode === "waves" ? state.wave : 0);
+    ensureAI();
+    var target = 4 + state.wanted;
+    if (state.wanted >= 2 && state.enemies.length < target) {
+      spawnRobot();
+      $("gameMsg").textContent = "AI director: wanted level " + state.wanted + " — more robot outlaws are coming!";
+    }
+  }
+  // ================= end AI ENGINE =================
+  function startStory(){
+    state.mission = 0; state.missionTags = 0; state.alert = 0; state.wanted = 0; state.inVehicle = false;
+    state.vehicle = { x:VEHICLE_SPOT.x, y:VEHICLE_SPOT.y };
+    state.enemies = []; state.bonuses = [];
+    for (var i=0;i<4;i++) spawnRobot();
+    for (var j=0;j<2;j++){ var b = randomOpen(); state.bonuses.push({ x:b.x, y:b.y, r:0.3, speed:0.3, dir:Math.random()*Math.PI*2, moving:true, colour:"#ffcd00", kind:"bonus" }); }
+    setMarkers([{x:HIDEOUT.x,y:HIDEOUT.y,colour:"#00e5a0"},{x:VEHICLE_SPOT.x,y:VEHICLE_SPOT.y,colour:"#ffcd00"},{x:ESCAPE.x,y:ESCAPE.y,colour:"#29b6f6"}]);
+    initAI();
+    state.timeLeft = 300;
+    $("missionNow").textContent = MISSIONS[0];
+    $("gameMsg").textContent = "Story: reach the green hideout. Follow the mini-map — green is the hideout, gold is the vehicle, blue is the escape zone.";
+  }
+  function startFreeRoam(){
+    state.mission = 0; state.missionTags = 0; state.alert = 0; state.wanted = 0; state.inVehicle = false;
+    state.vehicle = { x:VEHICLE_SPOT.x, y:VEHICLE_SPOT.y };
+    state.enemies = []; state.bonuses = [];
+    for (var i=0;i<6;i++) spawnRobot();
+    for (var j=0;j<2;j++){ var b = randomOpen(); state.bonuses.push({ x:b.x, y:b.y, r:0.3, speed:0.3, dir:Math.random()*Math.PI*2, moving:true, colour:"#ffcd00", kind:"bonus" }); }
+    setMarkers([{x:VEHICLE_SPOT.x,y:VEHICLE_SPOT.y,colour:"#ffcd00"}]);
+    initAI();
+    state.timeLeft = 9999;
+    $("missionNow").textContent = "Free Roam — explore Neon Outback City. No timer, no fail. Tag robot outlaws, drive the vehicle, watch your wanted level.";
+    $("gameMsg").textContent = "Free Roam: explore the city. Press E near the gold vehicle to drive it.";
+  }
+  function checkMission(){
+    if (state.mode !== "story" || !state.playing) return;
+    if (state.mission === 0) {
+      var dx = HIDEOUT.x - state.px, dy = HIDEOUT.y - state.py;
+      if (Math.sqrt(dx*dx+dy*dy) < 1.2) {
+        state.score += 100; state.mission = 1;
+        tone(784, 0.2, "triangle", 0.06);
+        $("missionNow").textContent = MISSIONS[1];
+        $("gameMsg").textContent = "Mission 1 complete! +100 points. Now tag 10 robot outlaws.";
+        updateHud();
+      }
+    } else if (state.mission === 2) {
+      var ex = ESCAPE.x - state.px, ey = ESCAPE.y - state.py;
+      if (state.inVehicle && Math.sqrt(ex*ex+ey*ey) < 1.5) {
+        state.score += 200; updateHud();
+        finishGame("Mission complete — you escaped Neon Outback City in the vehicle! +200 points.");
+      }
+    }
+  }
+  function updateWanted(){
+    var spotted = false;
+    for (var i=0;i<state.enemies.length;i++){
+      var t = state.enemies[i];
+      if (state.aiOn && (t.aiState === "flee" || t.aiState === "cover")) continue;
+      var dx = state.px - t.x, dy = state.py - t.y;
+      if (Math.sqrt(dx*dx+dy*dy) < 6.5) { spotted = true; break; }
+    }
+    state.alert = Math.max(0, Math.min(100, state.alert + (spotted ? 0.6 : -0.25)));
+    state.wanted = Math.min(5, Math.floor(state.alert / 20));
+    var now = Date.now();
+    if (state.wanted >= 3 && state.enemies.length < 8 && now - state.lastSpawn > 5000) {
+      state.lastSpawn = now; spawnRobot();
+      $("gameMsg").textContent = "Wanted level " + state.wanted + " — more robot outlaws are coming!";
+    }
+  }
+  function toggleVehicle(){
+    if (!state.playing || state.paused) return;
+    if (state.inVehicle) {
+      state.inVehicle = false;
+      state.px += 0.8; if (isWall(state.px, state.py)) state.px -= 1.6;
+      $("gameMsg").textContent = "You got out of the vehicle.";
+      $("vehicleBtn").textContent = "Enter vehicle (E)";
+      updateHud(); return;
+    }
+    var dx = state.vehicle.x - state.px, dy = state.vehicle.y - state.py;
+    if (Math.sqrt(dx*dx+dy*dy) < 1.5) {
+      state.inVehicle = true;
+      state.px = state.vehicle.x; state.py = state.vehicle.y;
+      $("gameMsg").textContent = "You are driving! W = drive, A / D = steer, E = get out. You cannot fire while driving.";
+      $("vehicleBtn").textContent = "Get out (E)";
+      sfx("engine");
+    } else {
+      $("gameMsg").textContent = "The vehicle is not close enough — walk to the gold marker on the mini-map.";
+    }
+    updateHud();
+  }
+  function spawnWave(){
+    var d = diff();
+    state.enemies = [];
+    var count = d.robotCount + state.wave - 1;
+    for (var i=0;i<count;i++){
+      var p = randomOpen();
+      state.enemies.push({ x:p.x, y:p.y, r:0.35, speed:d.robotSpeed + state.wave*0.08 + Math.random()*0.2,
+        dir:Math.random()*Math.PI*2, colour:"#e53935", hp:1, kind:"robot",
+        aiState:"patrol", patrolX:p.x, patrolY:p.y, coverX:p.x, coverY:p.y, coverUntil:0, fleeUntil:0 });
+    }
+    state.bonuses = [];
+    for (var j=0;j<2;j++){
+      var b = randomOpen();
+      state.bonuses.push({ x:b.x, y:b.y, r:0.3, speed:0.3, dir:Math.random()*Math.PI*2, moving:true, colour:"#ffcd00", kind:"bonus" });
+    }
+    state.timeLeft = 60;
+    $("waveNow").textContent = state.wave;
+    $("gameMsg").textContent = "Wave " + state.wave + " — " + count + " robot outlaws. Tag them all!";
+  }
+  function startGame(){
+    var d = diff();
+    state.score = 0; state.hits = 0; state.shots = 0;
+    state.wave = 1; state.health = 100; state.lives = d.lives; state.ammo = MAG; state.reloading = false;
+    state.px = 2.5; state.py = 2.5; state.angle = 0; state.markers = [];
+    spawnTrees();
+    state.mode = $("modeSelect") ? $("modeSelect").value : "story";
+    state.playing = true; state.paused = false; state.won = false; state.over = false; state.gameNo++;
+    state.sound = $("soundToggle").checked;
+    state.aiOn = $("aiToggle") ? $("aiToggle").checked : true;
+    state.ambience = $("ambienceSelect") ? $("ambienceSelect").value : "outback";
+    if (state.mode === "story") { startStory(); }
+    else if (state.mode === "freeroam") { startFreeRoam(); }
+    else { setMarkers([]); $("missionNow").textContent = "Wave Arena — clear all robot outlaws in each wave. Clear Wave 5 to win."; spawnWave(); initAI(); }
+    $("pauseBtn").textContent = "Pause";
+    updateHud();
+    if (state.timer) clearInterval(state.timer);
+    state.timer = setInterval(tick, 100);
+    tone(523, 0.12, "square", 0.05);
+    requestAnimationFrame(draw);
+  }
+  function finishGame(result){
+    state.playing = false; state.over = true;
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    var acc = state.shots ? Math.round(state.hits/state.shots*100) : 0;
+    state.history.push({ game: state.gameNo, score: state.score, wave: state.wave, hits: state.hits, shots: state.shots });
+    if (state.score > state.best) state.best = state.score;
+    if (state.wave > state.bestWave) state.bestWave = state.wave;
+    $("lastScore").textContent = state.score;
+    $("accuracy").textContent = acc + "%";
+    $("resultLine").textContent = result + " Final score: " + state.score + " — reached Wave " + state.wave + " (" + state.hits + " hits, " + acc + "% accuracy).";
+    $("gameMsg").textContent = result + " Final score: " + state.score + ".";
+    tone(result.indexOf("You win") === 0 ? 784 : 196, 0.4, "triangle", 0.07);
+    renderScores();
+    showPage("score");
+  }
+  function loseLife(){
+    state.lives--;
+    tone(196, 0.3, "sawtooth", 0.06);
+    if (state.lives <= 0) { state.health = 0; updateHud(); finishGame("Game over — out of lives."); return; }
+    state.health = 100;
+    if (state.mode === "story") {
+      $("gameMsg").textContent = "Hit! You lost a life. " + state.lives + " lives left — the mission continues.";
+      state.enemies = []; for (var i=0;i<4;i++) spawnRobot();
+    } else if (state.mode === "freeroam") {
+      $("gameMsg").textContent = "Hit! You lost a life. " + state.lives + " lives left.";
+      state.enemies = []; for (var j=0;j<6;j++) spawnRobot();
+    } else {
+      $("gameMsg").textContent = "Hit! You lost a life. " + state.lives + " lives left — Wave " + state.wave + " restarts.";
+      spawnWave();
+    }
+    updateHud();
+  }
+  function tick(){
+    if (!state.playing || state.paused) return;
+    if (state.aiOn) { updateAI(); moveTraffic(); moveCivilians(); aiDirectorTick(); }
+    state.recoil = Math.max(0, (state.recoil || 0) - 0.25);
+    if (state.inVehicle) {
+      var nowE = Date.now();
+      if (nowE - (state.lastEngine || 0) > 350) { state.lastEngine = nowE; sfx("engine"); }
+    }
+    if (state.mode === "freeroam") {
+      movePlayer(); moveEnemies(); enemyShoot(); updateWanted();
+      if (state.enemies.length < 6) spawnRobot();
+    } else if (state.mode === "story") {
+      state.timeLeft -= 0.1;
+      if (state.timeLeft <= 0) { state.timeLeft = 0; updateHud(); finishGame("Time up — the story mission failed. Try again!"); return; }
+      movePlayer(); moveEnemies(); enemyShoot(); updateWanted(); checkMission();
+      if (state.mission === 1 && state.enemies.length < 4) spawnRobot();
+    } else {
+      state.timeLeft -= 0.1;
+      if (state.timeLeft <= 0) { state.timeLeft = 0; updateHud(); finishGame("Time up on Wave " + state.wave + "!"); return; }
+      movePlayer(); moveEnemies(); enemyShoot();
+    }
+    updateHud();
+    requestAnimationFrame(draw);
+  }
+  function movePlayer(){
+    if (state.inVehicle) {
+      var k = state.keys;
+      if (k["a"] || k["arrowleft"]) state.angle -= 0.06;
+      if (k["d"] || k["arrowright"]) state.angle += 0.06;
+      var vdx = 0, vdy = 0;
+      if (k["w"] || k["arrowup"]) { vdx += Math.cos(state.angle)*0.22; vdy += Math.sin(state.angle)*0.22; }
+      if (k["s"] || k["arrowdown"]) { vdx -= Math.cos(state.angle)*0.12; vdy -= Math.sin(state.angle)*0.12; }
+      var vnx = state.px + vdx, vny = state.py + vdy;
+      if (!isWall(vnx, state.py)) state.px = vnx;
+      if (!isWall(state.px, vny)) state.py = vny;
+      state.vehicle.x = state.px; state.vehicle.y = state.py;
+      return;
+    }
+    var sp = 0.12, dx = 0, dy = 0, k = state.keys;
+    if (k["w"] || k["arrowup"]) { dx += Math.cos(state.angle)*sp; dy += Math.sin(state.angle)*sp; }
+    if (k["s"] || k["arrowdown"]) { dx -= Math.cos(state.angle)*sp; dy -= Math.sin(state.angle)*sp; }
+    if (k["a"] || k["arrowleft"]) { dx += Math.cos(state.angle - Math.PI/2)*sp; dy += Math.sin(state.angle - Math.PI/2)*sp; }
+    if (k["d"] || k["arrowright"]) { dx += Math.cos(state.angle + Math.PI/2)*sp; dy += Math.sin(state.angle + Math.PI/2)*sp; }
+    var nx = state.px + dx, ny = state.py + dy;
+    var ox = state.px, oy = state.py;
+    if (!isWall(nx, state.py)) state.px = nx;
+    if (!isWall(state.px, ny)) state.py = ny;
+    state.stepDist = (state.stepDist || 0) + Math.sqrt((state.px-ox)*(state.px-ox)+(state.py-oy)*(state.py-oy));
+    if (state.stepDist > 0.9) { state.stepDist = 0; sfx("step"); }
+  }
+  function moveEnemies(){
+    var all = state.enemies.concat(state.bonuses);
+    for (var i=0;i<all.length;i++){
+      var t = all[i];
+      // Robot outlaws use the AI engine (patrol / chase / flee / cover);
+      // energy cores wander. AI off = old drift-toward-player behaviour.
+      if (t.kind === "robot") {
+        if (state.aiOn) { aiMoveEnemy(t); }
+        else {
+          var dx = state.px - t.x, dy = state.py - t.y, d = Math.sqrt(dx*dx+dy*dy) || 1;
+          if (d > 1.2) { t.x += (dx/d) * t.speed * 0.08; t.y += (dy/d) * t.speed * 0.08; }
+          if (isWall(t.x, t.y)) { t.x -= (dx/d) * 0.2; t.y -= (dy/d) * 0.2; }
+        }
+      } else {
+        t.x += Math.cos(t.dir) * t.speed * 0.1; t.y += Math.sin(t.dir) * t.speed * 0.1;
+        if (isWall(t.x, t.y)) { t.dir += Math.PI/2; }
+      }
+    }
+  }
+  function enemyShoot(){
+    var now = Date.now();
+    var d = diff();
+    if (now - state.lastEnemyShot < d.shotGap) return;
+    // The nearest robot outlaw in view shoots a light bolt.
+    for (var i=0;i<state.enemies.length;i++){
+      var t = state.enemies[i];
+      var dx = state.px - t.x, dy = state.py - t.y;
+      var dist = Math.sqrt(dx*dx+dy*dy);
+      var ang = Math.atan2(dy, dx);
+      var diffAng = Math.abs(((ang - state.angle + Math.PI*3) % (Math.PI*2)) - Math.PI);
+      // Robot outlaw fires toward the player regardless of view; it hits if close and roughly facing.
+      var facing = Math.abs(((Math.atan2(-dy,-dx) - Math.atan2(state.py-t.y, state.px-t.x) + Math.PI*3) % (Math.PI*2)) - Math.PI);
+      if (dist < 7 && diffAng < 1.2) {
+        state.lastEnemyShot = now;
+        state.flash = 1;
+        state.health -= d.robotDamage;
+        sfx("bolt");
+        $("gameMsg").textContent = "A robot outlaw bolt hit you! -" + d.robotDamage + " health.";
+        if (state.health <= 0) { state.health = 0; updateHud(); loseLife(); }
+        updateHud();
+        return;
+      }
+    }
+  }
+  function reload(){
+    if (!state.playing || state.paused || state.reloading || state.ammo === MAG) return;
+    state.reloading = true; state.reloadStart = Date.now();
+    $("gameMsg").textContent = "Reloading…";
+    $("reloadBtn").textContent = "Reloading…";
+    sfx("reload");
+    setTimeout(function(){
+      state.ammo = MAG; state.reloading = false;
+      $("reloadBtn").textContent = "Reload (R)";
+      $("gameMsg").textContent = "Reloaded — 12 shots ready.";
+      tone(523, 0.1, "square", 0.04);
+      updateHud();
+    }, 1000);
+  }
+  function fire(){
+    if (!state.playing || state.paused) return;
+    if (state.inVehicle) { $("gameMsg").textContent = "You cannot fire while driving — press E to get out first."; return; }
+    if (state.reloading) { $("gameMsg").textContent = "Reloading — wait a moment."; return; }
+    if (state.ammo <= 0) { $("gameMsg").textContent = "Out of ammo — press R to reload!"; tone(110, 0.15, "square", 0.05); return; }
+    state.ammo--; state.shots++; state.lastShotAt = Date.now();
+    sfx("fire"); state.muzzle = 1; state.recoil = 1;
+    // A shot makes nearby robot outlaws take cover for 2 seconds.
+    for (var ri=0;ri<state.enemies.length;ri++){
+      var rt = state.enemies[ri];
+      var rdx = rt.x - state.px, rdy = rt.y - state.py;
+      if (Math.sqrt(rdx*rdx+rdy*rdy) < 5 && state.aiOn) {
+        var cov = nearestCover(rt); rt.coverX = cov.x; rt.coverY = cov.y; rt.coverUntil = Date.now() + 2000;
+      }
+    }
+    var targets = state.enemies.concat(state.bonuses).concat(state.civilians);
+    var best = null, bestD = 0.6;
+    for (var i=0;i<targets.length;i++){
+      var t = targets[i];
+      var dx = t.x - state.px, dy = t.y - state.py;
+      var dist = Math.sqrt(dx*dx + dy*dy);
+      var ang = Math.atan2(dy, dx);
+      var diffAng = Math.abs(((ang - state.angle + Math.PI*3) % (Math.PI*2)) - Math.PI);
+      if (diffAng < 0.25 && dist < 8 && diffAng/dist < bestD) { best = t; bestD = diffAng/dist; }
+    }
+    if (best) {
+      if (best.kind === "civilian") {
+        state.score = Math.max(0, state.score - 10);
+        state.alert = Math.min(100, state.alert + 20); state.wanted = Math.min(5, Math.floor(state.alert / 20));
+        best.fleeUntil = Date.now() + 3000;
+        $("gameMsg").textContent = "That is a civilian robot — do not tag them! -10 points, wanted level up.";
+        updateHud(); draw(); return;
+      }
+      state.hits++;
+      var pts = best.kind === "robot" ? 20 : 10;
+      state.score += pts;
+      sfx("hit");
+      $("gameMsg").textContent = best.kind === "robot" ? "Robot outlaw tagged! +" + pts + " points." : "Energy core! +" + pts + " points.";
+      if (best.kind === "robot") {
+        state.enemies.splice(state.enemies.indexOf(best), 1);
+        if (state.mode === "story" && state.mission === 1) {
+          state.missionTags++;
+          $("missionNow").textContent = MISSIONS[1] + " Tagged: " + state.missionTags + "/10.";
+          if (state.missionTags >= 10) {
+            state.mission = 2; state.score += 100;
+            tone(784, 0.2, "triangle", 0.06);
+            $("missionNow").textContent = MISSIONS[2];
+            $("gameMsg").textContent = "Mission 2 complete! +100 points. Get in the vehicle and drive to the blue escape zone.";
+            updateHud();
+          }
+        }
+        if (state.mode === "waves" && !state.enemies.length) {
+          state.score += 50;
+          tone(784, 0.2, "triangle", 0.06);
+          if (state.wave >= MAX_WAVE) { updateHud(); finishGame("You win — all 5 waves cleared!"); return; }
+          state.wave++;
+          $("gameMsg").textContent = "Wave cleared! +50 bonus. Wave " + state.wave + " starts.";
+          spawnWave();
+        }
+      } else {
+        state.bonuses.splice(state.bonuses.indexOf(best), 1);
+        var b = randomOpen();
+        state.bonuses.push({ x:b.x, y:b.y, r:0.3, speed:0.3, dir:Math.random()*Math.PI*2, moving:true, colour:"#ffcd00", kind:"bonus" });
+      }
+    } else {
+      $("gameMsg").textContent = "Missed — aim at a robot outlaw and try again.";
+    }
+    updateHud();
+    draw();
+  }
+  function updateHud(){
+    $("score").textContent = state.score;
+    $("waveNow").textContent = state.wave;
+    $("livesNow").textContent = state.lives;
+    $("robotsLeft").textContent = state.enemies.length;
+    $("timeLeft").textContent = state.mode === "freeroam" ? "—" : Math.ceil(state.timeLeft);
+    $("wantedNow").textContent = state.wanted;
+    var aiEl = $("aiNow"); if (aiEl) aiEl.textContent = state.aiOn ? state.aiMode : "Off";
+    $("vehicleNow").textContent = state.inVehicle ? "Driving" : "On foot";
+    var amb = $("ambienceNow"); if (amb) amb.textContent = state.ambience === "outback" ? "Outback" : state.ambience === "sunset" ? "Sunset" : state.ambience === "dawn" ? "Dawn" : "Night Neon";
+    $("healthNow").textContent = Math.max(0, state.health);
+    $("ammoNow").textContent = state.ammo;
+    $("healthFill").style.width = Math.max(0, state.health) + "%";
+    $("ammoFill").style.width = (state.ammo / MAG * 100) + "%";
+    $("bestScore").textContent = state.best;
+    $("bestScore2").textContent = state.best;
+    $("bestWave").textContent = state.bestWave;
+    $("bestWave2").textContent = state.bestWave;
+    $("gamesPlayed").textContent = state.history.length;
+    var h = $("healthNow"); if (h) h.className = state.health <= 30 ? "low" : "";
+  }
+  function renderScores(){
+    var tb = $("scoreTable");
+    if (!state.history.length) { tb.innerHTML = "<tr><td colspan=\"5\">No games yet — play one first.</td></tr>"; return; }
+    var html = "";
+    for (var i=state.history.length-1;i>=0;i--){
+      var h = state.history[i];
+      html += "<tr><td>" + h.game + "</td><td>" + h.score + "</td><td>" + h.wave + "</td><td>" + h.hits + "</td><td>" + h.shots + "</td></tr>";
+    }
+    tb.innerHTML = html;
+    $("bestScore2").textContent = state.best;
+    $("bestWave2").textContent = state.bestWave;
+  }
+  function shade(hex, f){
+    var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.min(255, Math.round(r * f))); g = Math.max(0, Math.min(255, Math.round(g * f))); b = Math.max(0, Math.min(255, Math.round(b * f)));
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  function palette(){
+    if (state.ambience === "outback") return { skyTop:"#ff9a3d", skyBot:"#ff6b35", groundTop:"#b4552d", groundBot:"#6e2a12", fog:"#c1440e", fogRgb:"194,68,14", wall:["#b2542c","#8a4a2a","#6e3a22"] };
+    if (state.ambience === "sunset") return { skyTop:"#2a0a3a", skyBot:"#ff7a2f", groundTop:"#3a1a2e", groundBot:"#12060a", fog:"#2a0a1e", fogRgb:"42,10,30", wall:["#c2452d","#8a2a6e","#3a6a8a"] };
+    if (state.ambience === "dawn") return { skyTop:"#0a1a3a", skyBot:"#00e5ff", groundTop:"#14243a", groundBot:"#050a14", fog:"#0a1424", fogRgb:"10,20,36", wall:["#2a6a8a","#3a4a8a","#2a8a7a"] };
+    return { skyTop:"#05001a", skyBot:"#ff2d55", groundTop:"#1a0f2e", groundBot:"#05010a", fog:"#0a0014", fogRgb:"10,0,20", wall:["#ff2d55","#7b00ff","#00b8cc"] };
+  }
+  function draw(){
+    var c = $("gameCanvas");
+    if (!c || !c.getContext) return;
+    var ctx = c.getContext("2d");
+    if (!ctx) return; // no canvas (e.g. headless test) — game logic still runs
+    var W = c.width, H = c.height, pal = palette();
+    // Ceiling: neon sky gradient, stars, distant skyline silhouette.
+    var sky = ctx.createLinearGradient(0, 0, 0, H/2);
+    sky.addColorStop(0, pal.skyTop); sky.addColorStop(1, pal.skyBot);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H/2);
+    if (state.ambience === "outback") {
+      // Outback sky: low neon sun, distant red mesas, gum-tree line on the horizon.
+      var sunX = W*0.72, sunY = H*0.30;
+      var sun = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 260);
+      sun.addColorStop(0, "rgba(255,240,180,0.95)"); sun.addColorStop(1, "rgba(255,160,60,0)");
+      ctx.fillStyle = sun; ctx.fillRect(sunX-280, sunY-280, 560, 560);
+      ctx.fillStyle = "#ffd27a"; ctx.beginPath(); ctx.arc(sunX, sunY, 104, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#8c2f1b";
+      for (var m=0;m<7;m++){ var mw = W*0.10 + ((m*37)%5)*W*0.02, mx = (m*0.15 + 0.02)*W, mh = H*0.05 + ((m*53)%4)*H*0.02; ctx.fillRect(mx, H/2 - mh, mw, mh); }
+      ctx.fillStyle = "#5a7d3a";
+      for (var g=0;g<26;g++){ var gx = ((g*97)%100)/100*W; ctx.fillRect(gx, H/2 - 28, 6, 28); ctx.beginPath(); ctx.arc(gx+3, H/2 - 40, 18, 0, Math.PI*2); ctx.fill(); }
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      for (var st = 0; st < 40; st++){ var sx = (st * 173) % W, sy = (st * 97) % Math.floor(H/3); ctx.fillRect(sx, sy, 2, 2); }
+      ctx.fillStyle = "#0a0014";
+      for (var b = 0; b < 12; b++){ var bw = 30 + ((b * 53) % 50), bh = 20 + ((b * 31) % 45); ctx.fillRect(b * 75, H/2 - bh, bw, bh); }
+    }
+    // Floor: shaded gradient + perspective lines, darker with distance.
+    var fl = ctx.createLinearGradient(0, H/2, 0, H);
+    fl.addColorStop(0, pal.groundTop); fl.addColorStop(1, pal.groundBot);
+    ctx.fillStyle = fl; ctx.fillRect(0, H/2, W, H/2);
+    ctx.strokeStyle = "rgba(255,205,0,0.25)"; ctx.lineWidth = 1;
+    for (var fy = 0; fy < 5; fy++){ var yy = H/2 + (fy + 1) * (H/2) / 6; ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke(); }
+    // Walls: raycast with texture stripes, per-wall colour, distance shading + fog.
+    for (var x=0;x<W;x++){
+      var camX = 2*x/W - 1;
+      var rayAngle = state.angle + camX * 0.5;
+      var rx = Math.cos(rayAngle), ry = Math.sin(rayAngle);
+      var dist = 0, hit = false, gx = 0, gy = 0;
+      while (!hit && dist < 12) { dist += 0.05; gx = Math.floor(state.px + rx*dist); gy = Math.floor(state.py + ry*dist); if (isWall(state.px + rx*dist, state.py + ry*dist)) hit = true; }
+      var wallH = Math.min(H * 1.15, 960 / Math.max(dist, 0.2));
+      var wallX = Math.abs(rx) > Math.abs(ry) ? (state.py + ry*dist) % 1 : (state.px + rx*dist) % 1;
+      var stripe = ((wallX * 8) % 1 < 0.5) ? 1 : 0.82;
+      var base = pal.wall[Math.abs(gx + gy) % 3];
+      var bright = Math.max(0.22, 1 - dist / 11) * stripe;
+      ctx.fillStyle = shade(base, bright);
+      ctx.fillRect(x, (H-wallH)/2, 1, wallH);
+      // Distance fog: pale overlay grows with distance.
+      var fogA = Math.min(0.55, Math.max(0, (dist - 4) / 12));
+      if (fogA > 0){ ctx.fillStyle = "rgba(" + (pal.fogRgb || "10,0,20") + "," + fogA.toFixed(2) + ")"; ctx.fillRect(x, (H-wallH)/2, 1, wallH); }
+    }
+    var list = state.enemies.concat(state.bonuses).concat(state.markers || []).concat(state.trees || []).concat(state.traffic).concat(state.civilians).slice().sort(function(a,b){
+      var da = (a.x-state.px)*(a.x-state.px)+(a.y-state.py)*(a.y-state.py);
+      var db = (b.x-state.px)*(b.x-state.px)+(b.y-state.py)*(b.y-state.py);
+      return db-da;
+    });
+    for (var i=0;i<list.length;i++){
+      var t = list[i];
+      var dx = t.x - state.px, dy = t.y - state.py;
+      var dist = Math.sqrt(dx*dx+dy*dy);
+      var ang = Math.atan2(dy,dx);
+      var diffAng = ((ang - state.angle + Math.PI*3) % (Math.PI*2)) - Math.PI;
+      if (Math.abs(diffAng) > 0.6 || dist < 0.3) continue;
+      var sx = W/2 + (diffAng/0.5)*(W/2);
+      var size = Math.max(18, 420/dist);
+      var fogB = Math.max(0.25, 1 - dist / 12);
+      ctx.globalAlpha = fogB;
+      if (t.kind === "robot") {
+        var bob = Math.sin(Date.now()/300 + t.x*3) * size * 0.06;
+        // Ground shadow
+        ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(sx, H/2 + size*1.05, size*0.8, size*0.18, 0, 0, Math.PI*2); ctx.fill();
+        // Body: armoured torso with chest light
+        ctx.fillStyle = shade("#c62828", fogB); ctx.fillRect(sx - size*0.55, H/2 - size*0.35 + bob, size*1.1, size*1.1);
+        ctx.fillStyle = "#37474f"; ctx.fillRect(sx - size*0.55, H/2 + size*0.55 + bob, size*0.22, size*0.5);
+        ctx.fillRect(sx + size*0.33, H/2 + size*0.55 + bob, size*0.22, size*0.5);
+        ctx.fillStyle = "#ffcd00"; ctx.fillRect(sx - size*0.18, H/2 - size*0.1 + bob, size*0.36, size*0.22);
+        // Helmet dome + glowing visor slit
+        ctx.fillStyle = shade("#8e0000", fogB); ctx.beginPath(); ctx.arc(sx, H/2 - size*0.35 + bob, size*0.55, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#00e5ff"; ctx.fillRect(sx - size*0.4, H/2 - size*0.42 + bob, size*0.8, size*0.14);
+        // Arms
+        ctx.strokeStyle = shade("#8e0000", fogB); ctx.lineWidth = Math.max(2, size*0.12);
+        ctx.beginPath(); ctx.moveTo(sx - size*0.55, H/2 - size*0.1 + bob); ctx.lineTo(sx - size*0.85, H/2 + size*0.35 + bob); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx + size*0.55, H/2 - size*0.1 + bob); ctx.lineTo(sx + size*0.85, H/2 + size*0.35 + bob); ctx.stroke();
+        // Antenna with blinking light
+        ctx.beginPath(); ctx.moveTo(sx, H/2 - size*0.9 + bob); ctx.lineTo(sx, H/2 - size*1.15 + bob); ctx.stroke();
+        ctx.fillStyle = "#ff1744"; ctx.beginPath(); ctx.arc(sx, H/2 - size*1.18 + bob, size*0.08, 0, Math.PI*2); ctx.fill();
+      } else if (t.kind === "bonus") {
+        var pulse = 1 + 0.2 * Math.sin(Date.now()/250);
+        ctx.fillStyle = "rgba(255,205,0,0.3)"; ctx.beginPath(); ctx.arc(sx, H/2, size*0.9*pulse, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#ffcd00"; ctx.beginPath(); ctx.arc(sx, H/2, size*0.55, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(sx, H/2, size*0.25, 0, Math.PI*2); ctx.fill();
+      } else if (t.kind === "tree") {
+        // Gum tree: trunk + canopy, scaled by distance.
+        var th = size * (t.h || 1.8);
+        ctx.fillStyle = "#6e4a2f"; ctx.fillRect(sx - size*0.08, H/2 + th*0.1, size*0.16, th*0.45);
+        ctx.fillStyle = "#5a7d3a";
+        ctx.beginPath(); ctx.arc(sx, H/2 - th*0.25, size*0.55, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx - size*0.4, H/2 - th*0.1, size*0.35, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + size*0.4, H/2 - th*0.1, size*0.35, 0, Math.PI*2); ctx.fill();
+      } else if (t.kind === "traffic") {
+        // AI traffic: a cyan city buggy driving its route, with headlights.
+        ctx.fillStyle = shade("#00838f", fogB); ctx.fillRect(sx - size*0.9, H/2 - size*0.1, size*1.8, size*0.55);
+        ctx.fillStyle = "#263238"; ctx.fillRect(sx - size*0.45, H/2 - size*0.55, size*0.9, size*0.5);
+        ctx.fillStyle = "#00e5ff"; ctx.fillRect(sx - size*0.35, H/2 - size*0.48, size*0.7, size*0.3);
+        ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(sx - size*0.55, H/2 + size*0.5, size*0.28, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + size*0.55, H/2 + size*0.5, size*0.28, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#fff59d"; ctx.beginPath(); ctx.arc(sx - size*0.85, H/2 + size*0.1, size*0.12, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + size*0.85, H/2 + size*0.1, size*0.12, 0, Math.PI*2); ctx.fill();
+      } else if (t.kind === "civilian") {
+        // AI civilian: a friendly teal robot walking around, no weapon, waving.
+        var bob2 = Math.sin(Date.now()/300 + t.x*3) * size * 0.06;
+        ctx.fillStyle = shade("#00897b", fogB); ctx.fillRect(sx - size*0.4, H/2 - size*0.3 + bob2, size*0.8, size*0.9);
+        ctx.fillStyle = shade("#004d40", fogB); ctx.beginPath(); ctx.arc(sx, H/2 - size*0.35 + bob2, size*0.4, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#b2dfdb"; ctx.fillRect(sx - size*0.25, H/2 - size*0.4 + bob2, size*0.5, size*0.1);
+        ctx.strokeStyle = shade("#004d40", fogB); ctx.lineWidth = Math.max(2, size*0.1);
+        ctx.beginPath(); ctx.moveTo(sx + size*0.4, H/2 - size*0.1 + bob2); ctx.lineTo(sx + size*0.65, H/2 - size*0.5 + bob2); ctx.stroke();
+      } else {
+        // Marker: beacon pillar of light + floating diamond. Gold = vehicle.
+        var isVeh = Math.abs(t.x - 10.5) < 0.6 && Math.abs(t.y - 10.5) < 0.6;
+        var beam = ctx.createLinearGradient(0, H/2 - size*2, 0, H/2 + size);
+        beam.addColorStop(0, "rgba(255,255,255,0)"); beam.addColorStop(1, t.colour);
+        ctx.fillStyle = beam; ctx.fillRect(sx - size*0.15, H/2 - size*2, size*0.3, size*3);
+        if (isVeh) {
+          // Detailed driveable vehicle: low buggy body, cabin, wheels, headlights.
+          ctx.fillStyle = shade("#ff8f00", fogB); ctx.fillRect(sx - size*0.9, H/2 - size*0.1, size*1.8, size*0.55);
+          ctx.fillStyle = "#263238"; ctx.fillRect(sx - size*0.45, H/2 - size*0.55, size*0.9, size*0.5);
+          ctx.fillStyle = "#00e5ff"; ctx.fillRect(sx - size*0.35, H/2 - size*0.48, size*0.7, size*0.3);
+          ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(sx - size*0.55, H/2 + size*0.5, size*0.28, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(sx + size*0.55, H/2 + size*0.5, size*0.28, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#fff59d"; ctx.beginPath(); ctx.arc(sx - size*0.85, H/2 + size*0.1, size*0.12, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(sx + size*0.85, H/2 + size*0.1, size*0.12, 0, Math.PI*2); ctx.fill();
+        } else {
+          ctx.fillStyle = t.colour; ctx.beginPath(); ctx.moveTo(sx, H/2 - size*0.7); ctx.lineTo(sx + size*0.4, H/2); ctx.lineTo(sx, H/2 + size*0.7); ctx.lineTo(sx - size*0.4, H/2); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (state.flash > 0) {
+      ctx.fillStyle = "rgba(255,60,60,0.25)"; ctx.fillRect(0,0,W,H);
+      state.flash = 0;
+    }
+    // Low-health vignette: red edges when hurt.
+    if (state.health <= 30 && state.playing) {
+      ctx.strokeStyle = "rgba(255,30,30,0.7)"; ctx.lineWidth = 14; ctx.strokeRect(0, 0, W, H);
+    }
+    drawMini();
+    drawViewmodel(ctx, W, H);
+  }
+  // First-person viewmodel: a realistic Neon Blaster held in two hands,
+  // drawn in 3D perspective at the bottom of the 1080p screen. It kicks up
+  // when firing, flashes at the muzzle, and drops/tilts while reloading.
+  function drawViewmodel(ctx, W, H){
+    var recoil = state.recoil || 0, muzzle = state.muzzle || 0;
+    var reloadDrop = 0, reloadTilt = 0;
+    if (state.reloading) {
+      var t = Math.min(1, (Date.now() - (state.reloadStart || Date.now())) / 1000);
+      reloadDrop = Math.sin(t * Math.PI) * H * 0.10;
+      reloadTilt = Math.sin(t * Math.PI) * 0.18;
+    }
+    var kick = recoil * H * 0.045;
+    ctx.save();
+    ctx.translate(W/2, H * 0.98 + reloadDrop - kick);
+    ctx.rotate(reloadTilt);
+    ctx.scale(W/1920, H/1080);
+    if (muzzle > 0) {
+      var fl = ctx.createRadialGradient(0, -430, 5, 0, -430, 120);
+      fl.addColorStop(0, "rgba(255,240,150,0.95)");
+      fl.addColorStop(0.4, "rgba(255,180,40,0.6)");
+      fl.addColorStop(1, "rgba(255,120,0,0)");
+      ctx.fillStyle = fl;
+      ctx.beginPath(); ctx.arc(0, -430, 120, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#fff3a0";
+      ctx.beginPath(); ctx.moveTo(-14, -380); ctx.lineTo(0, -520); ctx.lineTo(14, -380); ctx.closePath(); ctx.fill();
+      state.muzzle = 0;
+    }
+    var body = ctx.createLinearGradient(-70, 0, 70, 0);
+    body.addColorStop(0, "#1a1a22"); body.addColorStop(0.5, "#3d3d4d"); body.addColorStop(1, "#14141c");
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(-58, -40); ctx.lineTo(-34, -400); ctx.lineTo(34, -400); ctx.lineTo(58, -40);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#ffcd00"; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = "#0c0c12"; ctx.fillRect(-22, -470, 44, 80);
+    ctx.fillStyle = "#ff2d55"; ctx.fillRect(-6, -470, 12, 70);
+    ctx.fillStyle = "#ffcd00"; ctx.fillRect(-30, -330, 60, 10);
+    ctx.fillStyle = "#23232e";
+    ctx.beginPath(); ctx.moveTo(-30, -30); ctx.lineTo(-58, 90); ctx.lineTo(-6, 90); ctx.lineTo(8, -30); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#555"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#2c2c38"; ctx.fillRect(-26, -210, 52, 90);
+    ctx.fillStyle = "#ffcd00"; ctx.fillRect(-26, -210, 52, 6);
+    ctx.fillStyle = "#c98d64";
+    ctx.beginPath(); ctx.ellipse(-8, 30, 46, 34, 0.35, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#a96f4b";
+    for (var f=0; f<4; f++) { ctx.fillRect(-52 + f*22, 18, 16, 44); }
+    ctx.fillStyle = "#c98d64";
+    ctx.beginPath(); ctx.ellipse(28, 52, 20, 26, -0.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#c98d64";
+    ctx.beginPath(); ctx.ellipse(-4, -168, 44, 30, -0.15, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#a96f4b";
+    for (var g=0; g<4; g++) { ctx.fillRect(-44 + g*21, -186, 15, 40); }
+    ctx.fillStyle = "#3d3d4d";
+    ctx.fillRect(-120, 66, 92, 46); ctx.fillRect(28, 66, 92, 46);
+    ctx.fillStyle = "#ffcd00"; ctx.fillRect(-120, 66, 92, 6); ctx.fillRect(28, 66, 92, 6);
+    ctx.restore();
+  }
+  function drawMini(){
+    var m = $("miniCanvas");
+    if (!m || !m.getContext) return;
+    var ctx = m.getContext("2d"); if (!ctx) return;
+    var cell = 10;
+    ctx.fillStyle = "#111"; ctx.fillRect(0,0,200,200);
+    for (var y=0;y<MAP.length;y++) for (var x=0;x<MAP[y].length;x++){
+      ctx.fillStyle = MAP[y][x] === "#" ? "#5a2f14" : "#e8a34c";
+      ctx.fillRect(x*cell, y*cell, cell-1, cell-1);
+    }
+    function dot(px, py, colour, r){
+      ctx.beginPath(); ctx.arc(px*cell, py*cell, r || 4, 0, Math.PI*2); ctx.fillStyle = colour; ctx.fill();
+    }
+    dot(HIDEOUT.x, HIDEOUT.y, "#00e5a0", 5);
+    dot(ESCAPE.x, ESCAPE.y, "#29b6f6", 5);
+    dot(state.vehicle.x, state.vehicle.y, "#ffcd00", 5);
+    for (var i=0;i<state.enemies.length;i++) dot(state.enemies[i].x, state.enemies[i].y, "#e53935", 3);
+    for (var ti=0;ti<state.traffic.length;ti++) dot(state.traffic[ti].x, state.traffic[ti].y, "#29b6f6", 3);
+    for (var ci=0;ci<state.civilians.length;ci++) dot(state.civilians[ci].x, state.civilians[ci].y, "#4db6ac", 3);
+    dot(state.px, state.py, "#ffffff", 5);
+  }
+  function bind(){
+    var navBtns = document.querySelectorAll("nav button");
+    for (var i=0;i<navBtns.length;i++){
+      navBtns[i].addEventListener("click", function(){ showPage(this.getAttribute("data-page")); });
+    }
+    $("startBtn").addEventListener("click", function(){ if (state.timer) clearInterval(state.timer); state.playing = false; showPage("play"); });
+    $("howBtn").addEventListener("click", function(){ showPage("how"); });
+    $("howStartBtn").addEventListener("click", function(){ if (state.timer) clearInterval(state.timer); state.playing = false; showPage("play"); });
+    $("playAgainBtn").addEventListener("click", function(){ if (state.timer) clearInterval(state.timer); state.playing = false; showPage("play"); });
+    $("clearScoresBtn").addEventListener("click", function(){ state.history = []; state.best = 0; state.bestWave = 0; renderScores(); updateHud(); });
+    $("quitBtn").addEventListener("click", function(){ if (state.timer) clearInterval(state.timer); state.playing = false; showPage("menu"); });
+    $("restartBtn").addEventListener("click", function(){ startGame(); });
+    $("pauseBtn").addEventListener("click", function(){
+      state.paused = !state.paused;
+      $("pauseBtn").textContent = state.paused ? "Resume" : "Pause";
+      $("gameMsg").textContent = state.paused ? "Paused." : "Go!";
+    });
+    $("reloadBtn").addEventListener("click", reload);
+    $("vehicleBtn").addEventListener("click", toggleVehicle);
+    $("fireBtn").addEventListener("click", fire);
+    // Mobile D-pad: hold to move (touch + mouse), release to stop.
+    [["moveUp","w"],["moveDown","s"],["moveLeft","a"],["moveRight","d"]].forEach(function(pair){
+      var b = $(pair[0]); if (!b) return;
+      var on = function(e){ if(e) e.preventDefault(); state.keys[pair[1]] = true; };
+      var off = function(){ state.keys[pair[1]] = false; };
+      b.addEventListener("touchstart", on, {passive:false});
+      b.addEventListener("touchend", off);
+      b.addEventListener("touchcancel", off);
+      b.addEventListener("mousedown", on);
+      b.addEventListener("mouseup", off);
+      b.addEventListener("mouseleave", off);
+    });
+    $("soundToggle").addEventListener("change", function(){ state.sound = this.checked; });
+    var aiT = $("aiToggle"); if (aiT) aiT.addEventListener("change", function(){ state.aiOn = this.checked; if (!state.aiOn) state.aiMode = "Off"; });
+    var ambSel = $("ambienceSelect"); if (ambSel) ambSel.addEventListener("change", function(){ state.ambience = this.value; draw(); });
+    var canvas = $("gameCanvas");
+    canvas.addEventListener("click", function(){ fire(); });
+    canvas.addEventListener("mousedown", function(e){ state.dragging = true; state.lastX = e.clientX; });
+    document.addEventListener("mouseup", function(){ state.dragging = false; });
+    document.addEventListener("mousemove", function(e){
+      if (!state.dragging) return;
+      state.angle += (e.clientX - state.lastX) * 0.005;
+      state.lastX = e.clientX;
+      draw();
+    });
+    canvas.addEventListener("touchstart", function(e){ state.dragging = true; state.lastX = e.touches[0].clientX; }, {passive:true});
+    canvas.addEventListener("touchmove", function(e){
+      if (!state.dragging) return;
+      state.angle += (e.touches[0].clientX - state.lastX) * 0.008;
+      state.lastX = e.touches[0].clientX;
+      draw();
+    }, {passive:true});
+    canvas.addEventListener("touchend", function(){ state.dragging = false; });
+    document.addEventListener("keydown", function(e){
+      var key = (e.key || "").toLowerCase();
+      state.keys[key] = true;
+      if (key === " " && state.page === "play") { e.preventDefault(); fire(); }
+      if (key === "r" && state.page === "play") { reload(); }
+      if (key === "e" && state.page === "play") { toggleVehicle(); }
+      if (key === "p" && state.page === "play") { $("pauseBtn").click(); }
+    });
+    document.addEventListener("keyup", function(e){ state.keys[(e.key || "").toLowerCase()] = false; });
+    updateHud();
+  }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", bind); } else { bind(); }
+  // Test / developer hook (harmless in normal play): lets automated tests and
+  // buyers drive the game state without changing the game itself.
+  window.__nedKellyTest = { state: state, startGame: startGame, fire: fire,
+    toggleVehicle: toggleVehicle, checkMission: checkMission, updateWanted: updateWanted,
+    updateAI: updateAI, initAI: initAI, aiDirectorTick: aiDirectorTick, moveTraffic: moveTraffic, moveCivilians: moveCivilians,
+    spawnRobot: spawnRobot, MAP: MAP, drawViewmodel: drawViewmodel, sfx: sfx, spawnTrees: spawnTrees, noise: noise };
+})();
+</script>
+</body>
+</html>
